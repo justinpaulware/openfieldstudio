@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ProjectGallery } from "@/components/projects/project-gallery";
+import { SharedProjects } from "@/components/projects/shared-projects";
 
 export type LibrarySort = "name" | "updated" | "created" | "status" | "custom";
 
@@ -35,5 +36,11 @@ export const Route = createFileRoute("/_authenticated/projects/")({
 });
 
 function ProjectsPage() {
-  return <ProjectGallery mode="all" />;
+  const { folder } = Route.useSearch();
+  return (
+    <>
+      <ProjectGallery mode="all" />
+      {!folder && <SharedProjects />}
+    </>
+  );
 }

@@ -6,7 +6,7 @@ import { FolderPlus, List, Loader2, Maximize, Palette, Plus } from "lucide-react
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useProjectId } from "@/components/projects/project-context";
+import { useProjectId, useProjectPermissions } from "@/components/projects/project-context";
 import { supabase } from "@/integrations/supabase/client";
 import { ProjectHeaderActions } from "@/components/project-header";
 
@@ -161,6 +161,21 @@ const LAYERS_DEFAULT_W = 288;
 const LAYERS_MAX_W = 560;
 
 function MapEditor() {
+  const perms = useProjectPermissions();
+  if (perms.canEdit) return <MapEditorInner />;
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="shrink-0 border-b border-border bg-muted px-4 py-1.5 text-xs text-muted-foreground">
+        View only — your role on this map doesn't allow editing layers or styles.
+      </div>
+      <fieldset disabled className="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
+        <MapEditorInner />
+      </fieldset>
+    </div>
+  );
+}
+
+function MapEditorInner() {
   const projectId = useProjectId();
   const queryClient = useQueryClient();
   const mapHandle = useRef<MapHandle>(null);

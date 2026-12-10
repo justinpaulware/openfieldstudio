@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusChip } from "@/components/status-chip";
-import { useProjectId } from "@/components/projects/project-context";
+import { useProjectId, useProjectPermissions } from "@/components/projects/project-context";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/slug";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/projects/$projectSlug/publ
       { property: "og:description", content: "Share and embed your Open Field webmaps." },
     ],
   }),
-  component: ProjectPublish,
+  component: PublishGate,
 });
 
 type EmbedConfig = {
@@ -531,6 +531,21 @@ function ViewCard({
       )}
     </section>
   );
+}
+
+function PublishGate() {
+  const perms = useProjectPermissions();
+  if (!perms.canPublish) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-24 text-center">
+        <h1 className="text-xl font-semibold">Publishing is managed by admins</h1>
+        <p className="mt-2 font-secondary text-sm text-muted-foreground">
+          Only the map owner or an admin can publish this map and change its publish settings.
+        </p>
+      </div>
+    );
+  }
+  return <ProjectPublish />;
 }
 
 function ProjectPublish() {

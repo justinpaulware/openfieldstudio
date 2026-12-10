@@ -35,7 +35,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
-import { useProjectId } from "@/components/projects/project-context";
+import { useProjectId, useProjectPermissions } from "@/components/projects/project-context";
 import { supabase } from "@/integrations/supabase/client";
 import { exportComments } from "@/lib/comments.functions";
 import { cn } from "@/lib/utils";
@@ -220,6 +220,7 @@ function CommentReplies({
 
 function ProjectComments() {
   const projectId = useProjectId();
+  const perms = useProjectPermissions();
   const queryClient = useQueryClient();
   const mapRef = useRef<MapHandle | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -525,10 +526,12 @@ function ProjectComments() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+          {perms.canModerate && (
           <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
             <Upload className="mr-2 h-4 w-4" />
             Import
           </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" disabled={exporting}>
@@ -750,7 +753,16 @@ function ProjectComments() {
         )}
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-6 lg:self-start">
+      <fieldset
+        disabled={!perms.canPublish}
+        className="m-0 min-w-0 border-0 p-0 lg:sticky lg:top-6 lg:self-start"
+      >
+      <aside className="space-y-4 rounded-xl border border-border bg-card p-6">
+        {!perms.canPublish && (
+          <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+            Only the map owner or an admin can change these settings.
+          </p>
+        )}
         <div>
           <h2 className="text-sm font-semibold">Comment settings</h2>
           <p className="mt-1 font-secondary text-xs text-muted-foreground">
@@ -928,6 +940,7 @@ function ProjectComments() {
           Save settings
         </Button>
       </aside>
+      </fieldset>
       <EditCommentDialog
         comment={editing}
         categories={categoryList}

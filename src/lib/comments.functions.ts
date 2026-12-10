@@ -262,12 +262,13 @@ export const importComments = createServerFn({ method: "POST" })
 
     const { data: project, error: projectError } = await supabase
       .from("projects")
-      .select("id, owner_id")
+      .select("id")
       .eq("id", data.projectId)
       .maybeSingle();
     if (projectError) throw new Error(projectError.message);
-    if (!project || project.owner_id !== context.userId) {
-      throw new Error("You can only import comments into your own map.");
+    const { data: rank } = await supabase.rpc("project_role_rank", { _project_id: data.projectId });
+    if (!project || Number(rank ?? 0) < 2) {
+      throw new Error("You need moderator access or higher to import comments into this map.");
     }
 
     const rows: TablesInsert<"comments">[] = [];

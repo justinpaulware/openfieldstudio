@@ -15,6 +15,8 @@ import { PROJECT_ACTIONS_ID } from "@/components/project-header";
 import { ProjectSwitcher } from "@/components/projects/project-switcher";
 import { ProjectProvider } from "@/components/projects/project-context";
 import { ViewSwitcher } from "@/components/projects/view-switcher";
+import { MemberAvatars, ShareDialog } from "@/components/projects/share-dialog";
+import { ROLE_LABELS, rankToRole } from "@/lib/project-roles";
 
 export const Route = createFileRoute("/_authenticated/projects/$projectSlug")({
   component: ProjectLayout,
@@ -37,18 +39,31 @@ function ProjectLayout() {
   const isPublishTab = pathname.endsWith("/publish");
   const isEngagementTab = pathname.endsWith("/comments");
 
-  const { data: project, isLoading } = useQuery({
+  const { data: resolved, isLoading } = useQuery({
     queryKey: ["project-by-slug", projectSlug],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("slug", projectSlug)
-        .maybeSingle();
+      const { data: auth } = await supabase.auth.getUser();
+      const me = auth.user?.id ?? null;
+      // Shared maps are linked by id (slugs are only unique per owner).
+      const isId = /^[0-9a-f-]{36}$/i.test(projectSlug);
+      const query = supabase.from("projects").select("*");
+      const { data, error } = await (isId ? query.eq("id", projectSlug) : query.eq("slug", projectSlug));
       if (error) throw error;
-      return data;
+      const rows = data ?? [];
+      // Published maps by others are publicly readable: keep only ones we own or collaborate on.
+      const own = rows.find((p) => p.owner_id === me);
+      const candidates = own ? [own] : rows;
+      for (const p of candidates) {
+        const { data: rank } = await supabase.rpc("project_role_rank", { _project_id: p.id });
+        const role = rankToRole(Number(rank ?? 0));
+        if (role) return { project: p, role, me };
+      }
+      return null;
     },
   });
+
+  const project = resolved?.project;
+  const role = resolved?.role ?? null;
 
   if (isLoading) {
     return (
@@ -70,7 +85,7 @@ function ProjectLayout() {
   }
 
   return (
-    <ProjectProvider project={project}>
+    <ProjectProvider project={project} role={role}>
       <div className="flex h-full min-h-0 flex-col">
         <AppHeaderSlot>
           <nav className="flex items-center gap-1">
@@ -107,7 +122,16 @@ function ProjectLayout() {
               />
             )}
           </div>
-          <div id={PROJECT_ACTIONS_ID} className="flex items-center gap-2" />
+          <div className="flex items-center gap-2">
+            {role !== "owner" && role && (
+              <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                {ROLE_LABELS[role]}
+              </span>
+            )}
+            <MemberAvatars projectId={project.id} />
+            <ShareDialog projectId={project.id} myRole={role} myUserId={resolved?.me ?? null} />
+            <div id={PROJECT_ACTIONS_ID} className="flex items-center gap-2" />
+          </div>
         </header>
 
         <div

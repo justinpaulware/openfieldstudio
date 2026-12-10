@@ -320,7 +320,7 @@ export async function submitPublicComment(input: {
     geometry:
       geometryType === "Point"
         ? { type: "Point", coordinates: [input.lng, input.lat] }
-        : (geometry as unknown as import("@/integrations/supabase/types").Json),
+        : (geometry as unknown as NonNullable<import("@/integrations/supabase/types").Json>),
     body: input.body.trim().slice(0, MAX_BODY),
     category,
     author_name: input.authorName?.trim() || null,

@@ -23,6 +23,7 @@ export type Database = {
           visitor_id: string
           vote: number
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -61,6 +62,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           body: string
@@ -102,13 +104,13 @@ export type Database = {
       }
       comments: {
         Row: {
-          attributes: Json
+          attributes: NonNullable<Json>
           author_email: string | null
           author_name: string | null
           body: string
           category: string | null
           created_at: string
-          geometry: Json
+          geometry: NonNullable<Json>
           geometry_type: string
           id: string
           lat: number
@@ -119,14 +121,15 @@ export type Database = {
           status: Database["public"]["Enums"]["comment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          attributes?: Json
+          attributes?: NonNullable<Json>
           author_email?: string | null
           author_name?: string | null
           body: string
           category?: string | null
           created_at?: string
-          geometry?: Json
+          geometry?: NonNullable<Json>
           geometry_type?: string
           id?: string
           lat: number
@@ -138,13 +141,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          attributes?: Json
+          attributes?: NonNullable<Json>
           author_email?: string | null
           author_name?: string | null
           body?: string
           category?: string | null
           created_at?: string
-          geometry?: Json
+          geometry?: NonNullable<Json>
           geometry_type?: string
           id?: string
           lat?: number
@@ -176,6 +179,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collapsed?: boolean
           created_at?: string
@@ -220,27 +224,28 @@ export type Database = {
           fill_color: string
           fill_opacity: number
           id: string
-          label_config: Json
+          label_config: NonNullable<Json>
           layer_id: string
-          popup_config: Json
+          popup_config: NonNullable<Json>
           stroke_color: string
           stroke_width: number
-          style_config: Json
+          style_config: NonNullable<Json>
           style_mode: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           circle_radius?: number
           created_at?: string
           fill_color?: string
           fill_opacity?: number
           id?: string
-          label_config?: Json
+          label_config?: NonNullable<Json>
           layer_id: string
-          popup_config?: Json
+          popup_config?: NonNullable<Json>
           stroke_color?: string
           stroke_width?: number
-          style_config?: Json
+          style_config?: NonNullable<Json>
           style_mode?: string
           updated_at?: string
         }
@@ -250,12 +255,12 @@ export type Database = {
           fill_color?: string
           fill_opacity?: number
           id?: string
-          label_config?: Json
+          label_config?: NonNullable<Json>
           layer_id?: string
-          popup_config?: Json
+          popup_config?: NonNullable<Json>
           stroke_color?: string
           stroke_width?: number
-          style_config?: Json
+          style_config?: NonNullable<Json>
           style_mode?: string
           updated_at?: string
         }
@@ -274,8 +279,8 @@ export type Database = {
           bbox: number[] | null
           created_at: string
           feature_count: number
-          fields: Json
-          filter_config: Json
+          fields: NonNullable<Json>
+          filter_config: NonNullable<Json>
           folder_id: string | null
           geometry_type: Database["public"]["Enums"]["layer_geometry_type"]
           id: string
@@ -283,7 +288,7 @@ export type Database = {
           name: string
           opacity: number
           project_id: string
-          raster_style: Json
+          raster_style: NonNullable<Json>
           sort_order: number
           source_type: Database["public"]["Enums"]["layer_source_type"]
           source_url: string | null
@@ -291,12 +296,13 @@ export type Database = {
           updated_at: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           bbox?: number[] | null
           created_at?: string
           feature_count?: number
-          fields?: Json
-          filter_config?: Json
+          fields?: NonNullable<Json>
+          filter_config?: NonNullable<Json>
           folder_id?: string | null
           geometry_type?: Database["public"]["Enums"]["layer_geometry_type"]
           id?: string
@@ -304,7 +310,7 @@ export type Database = {
           name: string
           opacity?: number
           project_id: string
-          raster_style?: Json
+          raster_style?: NonNullable<Json>
           sort_order?: number
           source_type: Database["public"]["Enums"]["layer_source_type"]
           source_url?: string | null
@@ -316,8 +322,8 @@ export type Database = {
           bbox?: number[] | null
           created_at?: string
           feature_count?: number
-          fields?: Json
-          filter_config?: Json
+          fields?: NonNullable<Json>
+          filter_config?: NonNullable<Json>
           folder_id?: string | null
           geometry_type?: Database["public"]["Enums"]["layer_geometry_type"]
           id?: string
@@ -325,7 +331,7 @@ export type Database = {
           name?: string
           opacity?: number
           project_id?: string
-          raster_style?: Json
+          raster_style?: NonNullable<Json>
           sort_order?: number
           source_type?: Database["public"]["Enums"]["layer_source_type"]
           source_url?: string | null
@@ -359,6 +365,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -388,6 +395,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collapsed?: boolean
           created_at?: string
@@ -418,12 +426,48 @@ export type Database = {
           },
         ]
       }
+      project_members: {
+        Row: {
+          created_at: string
+          id: string
+          invited_by: string | null
+          project_id: string
+          role: Database["public"]["Enums"]["project_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          project_id: string
+          role?: Database["public"]["Enums"]["project_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          project_id?: string
+          role?: Database["public"]["Enums"]["project_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_views: {
         Row: {
           basemap: string
           created_at: string
           description: string | null
-          embed_config: Json
+          embed_config: NonNullable<Json>
           id: string
           is_main: boolean
           map_bearing: number
@@ -442,11 +486,12 @@ export type Database = {
           thumbnail_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           basemap?: string
           created_at?: string
           description?: string | null
-          embed_config?: Json
+          embed_config?: NonNullable<Json>
           id?: string
           is_main?: boolean
           map_bearing?: number
@@ -469,7 +514,7 @@ export type Database = {
           basemap?: string
           created_at?: string
           description?: string | null
-          embed_config?: Json
+          embed_config?: NonNullable<Json>
           id?: string
           is_main?: boolean
           map_bearing?: number
@@ -511,7 +556,7 @@ export type Database = {
           data_sources: string | null
           default_view_id: string | null
           description: string | null
-          embed_config: Json
+          embed_config: NonNullable<Json>
           folder_id: string | null
           id: string
           map_bearing: number
@@ -532,6 +577,7 @@ export type Database = {
           updated_at: string
           view_nav_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           basemap?: string
@@ -544,7 +590,7 @@ export type Database = {
           data_sources?: string | null
           default_view_id?: string | null
           description?: string | null
-          embed_config?: Json
+          embed_config?: NonNullable<Json>
           folder_id?: string | null
           id?: string
           map_bearing?: number
@@ -577,7 +623,7 @@ export type Database = {
           data_sources?: string | null
           default_view_id?: string | null
           description?: string | null
-          embed_config?: Json
+          embed_config?: NonNullable<Json>
           folder_id?: string | null
           id?: string
           map_bearing?: number
@@ -617,7 +663,7 @@ export type Database = {
       }
       view_layers: {
         Row: {
-          filter_config: Json
+          filter_config: NonNullable<Json>
           id: string
           layer_id: string
           opacity: number
@@ -627,8 +673,9 @@ export type Database = {
           view_id: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
-          filter_config?: Json
+          filter_config?: NonNullable<Json>
           id?: string
           layer_id: string
           opacity?: number
@@ -639,7 +686,7 @@ export type Database = {
           visible?: boolean
         }
         Update: {
-          filter_config?: Json
+          filter_config?: NonNullable<Json>
           id?: string
           layer_id?: string
           opacity?: number
@@ -671,10 +718,57 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_project_member: {
+        Args: {
+          _project_id: string
+          _role: Database["public"]["Enums"]["project_role"]
+          _username: string
+        }
+        Returns: undefined
+      }
       is_username_available: {
         Args: { _self?: string; _username: string }
         Returns: boolean
       }
+      list_project_members: {
+        Args: { _project_id: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          member_id: string
+          role: string
+          user_id: string
+          username: string
+        }[]
+      }
+      list_shared_projects: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          id: string
+          owner_display_name: string
+          owner_username: string
+          role: string
+          slug: string
+          status: Database["public"]["Enums"]["project_status"]
+          thumbnail_url: string
+          title: string
+          updated_at: string
+        }[]
+      }
+      project_role_rank: { Args: { _project_id: string }; Returns: number }
+      remove_project_member: {
+        Args: { _member_id: string }
+        Returns: undefined
+      }
+      update_project_member: {
+        Args: {
+          _member_id: string
+          _role: Database["public"]["Enums"]["project_role"]
+        }
+        Returns: undefined
+      }
+      user_project_ids: { Args: { _min_rank: number }; Returns: string[] }
     }
     Enums: {
       comment_status: "pending" | "approved" | "hidden" | "rejected"
@@ -684,6 +778,7 @@ export type Database = {
         | "csv_url"
         | "arcgis_rest"
         | "raster_arcgis"
+      project_role: "admin" | "editor" | "moderator" | "viewer"
       project_status: "draft" | "published" | "archived"
     }
     CompositeTypes: {
@@ -820,6 +915,7 @@ export const Constants = {
         "arcgis_rest",
         "raster_arcgis",
       ],
+      project_role: ["admin", "editor", "moderator", "viewer"],
       project_status: ["draft", "published", "archived"],
     },
   },
