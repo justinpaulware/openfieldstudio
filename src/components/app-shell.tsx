@@ -37,7 +37,9 @@ function useProfile() {
         .select("display_name, avatar_url")
         .eq("id", auth.user.id)
         .maybeSingle();
-      return { email: auth.user.email ?? "", ...(data ?? {}) };
+      const { signedImageUrl } = await import("@/lib/square-image");
+      const avatar_url = await signedImageUrl("avatars", data?.avatar_url);
+      return { email: auth.user.email ?? "", ...(data ?? {}), avatar_url };
     },
   });
 }

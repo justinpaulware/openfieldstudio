@@ -23,6 +23,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import { useMyProfile } from "@/hooks/use-profile";
+import { ImagePickButton } from "@/components/image-pick-button";
+import { MapIcon } from "@/components/map-icon";
+import { signedImageUrl, squareImage } from "@/lib/square-image";
 import { useProjectViews, useUpdateView, type ProjectView } from "@/lib/views";
 import {
   DEFAULT_NO_MATCH,
@@ -548,6 +551,113 @@ function PublishGate() {
   return <ProjectPublish />;
 }
 
+type IconMode = "profile" | "custom" | "logo";
+
+/** Map-level title icon: owner's profile picture, a custom upload, or the Open Field logo. */
+function MapIconSetting({
+  projectId,
+  ownerId,
+  mode,
+  iconPath,
+  canEdit,
+}: {
+  projectId: string;
+  ownerId: string;
+  mode: IconMode;
+  iconPath: string | null;
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const { data: ownerAvatar } = useQuery({
+    queryKey: ["map-icon", "owner", ownerId],
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("avatar_url").eq("id", ownerId).maybeSingle();
+      return signedImageUrl("avatars", data?.avatar_url);
+    },
+  });
+  const { data: customSrc } = useQuery({
+    queryKey: ["map-icon", "custom", iconPath],
+    queryFn: () => signedImageUrl("map-icons", iconPath),
+    enabled: !!iconPath,
+  });
+
+  const update = useMutation({
+    mutationFn: async (input: { mode: IconMode; file?: File }) => {
+      let path = iconPath;
+      if (input.file) {
+        const blob = await squareImage(input.file, 256);
+        const base = `${projectId}/icon.jpg`;
+        const { error } = await supabase.storage
+          .from("map-icons")
+          .upload(base, blob, { upsert: true, contentType: "image/jpeg" });
+        if (error) throw error;
+        path = `${base}?v=${Date.now()}`;
+      }
+      if (input.mode === "custom" && !path) throw new Error("Upload an icon first.");
+      const { error } = await supabase
+        .from("projects")
+        .update({ icon_mode: input.mode, icon_path: path })
+        .eq("id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Map icon updated. Publish again to show it on the live map.");
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const preview = mode === "logo" ? null : mode === "custom" ? customSrc : ownerAvatar;
+  const options: { value: IconMode; label: string; hint?: string | undefined }[] = [
+    {
+      value: "profile",
+      label: "Owner's profile picture",
+      hint: ownerAvatar ? undefined : "No profile picture yet — the Open Field logo shows instead.",
+    },
+    { value: "custom", label: "Custom icon for this map" },
+    { value: "logo", label: "Open Field logo" },
+  ];
+
+  return (
+    <div className="space-y-2">
+      <Label>Map icon</Label>
+      <div className="flex items-start gap-4 rounded-lg border border-border p-4">
+        <MapIcon src={preview} className="h-12 w-12 rounded-lg" />
+        <div className="min-w-0 flex-1 space-y-2">
+          {options.map((o) => (
+            <label key={o.value} className="flex items-start gap-2 text-sm">
+              <input
+                type="radio"
+                name="map-icon"
+                className="mt-1"
+                checked={mode === o.value}
+                disabled={!canEdit || update.isPending || (o.value === "custom" && !iconPath)}
+                onChange={() => update.mutate({ mode: o.value })}
+              />
+              <span>
+                {o.label}
+                {o.hint && mode === o.value && (
+                  <span className="block font-secondary text-xs text-muted-foreground">{o.hint}</span>
+                )}
+              </span>
+            </label>
+          ))}
+          {canEdit && (
+            <ImagePickButton
+              label={iconPath ? "Replace custom icon" : "Upload custom icon"}
+              busy={update.isPending}
+              onPick={(file) => update.mutate({ mode: "custom", file })}
+            />
+          )}
+          <p className="font-secondary text-xs text-muted-foreground">
+            Shown in the title card on every view of this map.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectPublish() {
   const projectId = useProjectId();
   const queryClient = useQueryClient();
@@ -778,6 +888,13 @@ function ProjectPublish() {
             placeholder="Cartography by …"
           />
         </div>
+        <MapIconSetting
+          projectId={projectId}
+          ownerId={project.owner_id}
+          mode={(project.icon_mode as IconMode) ?? "profile"}
+          iconPath={project.icon_path}
+          canEdit
+        />
       </Section>
 
       <Section

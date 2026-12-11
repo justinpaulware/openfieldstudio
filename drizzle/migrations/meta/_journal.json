@@ -43,6 +43,13 @@
       "when": 1797002191202,
       "tag": "0005_invites_transfer_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797004995575,
+      "tag": "0006_map_icons",
+      "breakpoints": true
     }
   ]
 }

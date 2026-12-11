@@ -636,6 +636,8 @@ export type Database = {
           description: string | null
           embed_config: NonNullable<Json>
           folder_id: string | null
+          icon_mode: string
+          icon_path: string | null
           id: string
           map_bearing: number
           map_center: number[]
@@ -670,6 +672,8 @@ export type Database = {
           description?: string | null
           embed_config?: NonNullable<Json>
           folder_id?: string | null
+          icon_mode?: string
+          icon_path?: string | null
           id?: string
           map_bearing?: number
           map_center?: number[]
@@ -703,6 +707,8 @@ export type Database = {
           description?: string | null
           embed_config?: NonNullable<Json>
           folder_id?: string | null
+          icon_mode?: string
+          icon_path?: string | null
           id?: string
           map_bearing?: number
           map_center?: number[]

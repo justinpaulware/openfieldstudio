@@ -43,6 +43,31 @@ async function resolveOwner(
   return data?.id ?? null;
 }
 
+/**
+ * Title-card icon for a published map: custom icon, else the owner's profile
+ * picture, else null (the viewer shows the Open Field logo). Both buckets are
+ * private, so hand out a short-lived signed link.
+ */
+async function resolveMapIcon(mode: string, iconPath: string | null, ownerId: string) {
+  if (mode === "logo") return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let bucket = "map-icons";
+  let path = mode === "custom" ? iconPath : null;
+  if (!path) {
+    const { data } = await supabaseAdmin
+      .from("profiles")
+      .select("avatar_url")
+      .eq("id", ownerId)
+      .maybeSingle();
+    path = data?.avatar_url ?? null;
+    bucket = "avatars";
+  }
+  if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path;
+  const { data } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path.split("?")[0]!, 60 * 60 * 6);
+  return data?.signedUrl ?? null;
+}
+
 export async function loadPublishedMap(username: string, slug: string, viewSlug?: string | null) {
   const supabase = publicClient();
   const ownerId = await resolveOwner(supabase, username);
@@ -162,7 +187,10 @@ export async function loadPublishedMap(username: string, slug: string, viewSlug?
     })
     .sort((a, b) => a.sort_order - b.sort_order);
 
+  const iconUrl = await resolveMapIcon(project.icon_mode, project.icon_path, ownerId);
+
   return {
+    iconUrl,
     project: {
       ...(project as PublishedProject),
       title: view.is_main ? project.title : `${project.title} — ${view.name}`,

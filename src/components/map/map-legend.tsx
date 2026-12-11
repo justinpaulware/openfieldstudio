@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Eye, EyeOff, List } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "@/components/brand-mark";
+import { MapIcon } from "@/components/map-icon";
 import { MapCardHeader } from "@/components/map/map-card-header";
 
 
@@ -482,10 +482,12 @@ export function MapLegend({
 export function MapTitleCard({
   title,
   description,
+  iconUrl,
   className,
 }: {
   title: string;
   description?: string | null;
+  iconUrl?: string | null;
   className?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -511,7 +513,7 @@ export function MapTitleCard({
       )}
     >
       <div className="inline-flex w-full items-center gap-2.5">
-        <BrandMark />
+        <MapIcon src={iconUrl} />
         <h2 className="truncate text-base font-semibold leading-tight">{title}</h2>
       </div>
       {text && (

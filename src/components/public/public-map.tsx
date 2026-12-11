@@ -617,7 +617,7 @@ export function PublicMapViewer({
   const showLegend = search.legend !== false && project.show_legend;
   const showTitle = search.title !== false;
 
-  const titleCard = showTitle && <MapTitleCard title={project.title} description={project.description} /> ;
+  const titleCard = showTitle && <MapTitleCard title={project.title} description={project.description} iconUrl={(loaderData as { iconUrl?: string | null }).iconUrl ?? null} /> ;
   const searchCard = (showSearch && (
             <AddressSearchCard
               hasMarker={searchPin !== null}
