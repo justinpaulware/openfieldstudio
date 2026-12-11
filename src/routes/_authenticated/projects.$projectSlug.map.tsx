@@ -31,6 +31,7 @@ import {
   type LegendGroup,
 } from "@/components/map/map-legend";
 
+import { useLiveProject } from "@/hooks/use-live-project";
 import { useLayerRefresh, type SourcePatch } from "@/components/map/use-layer-refresh";
 import {
   applyViewOverrides,
@@ -166,11 +167,34 @@ function MapEditor() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 border-b border-border bg-muted px-4 py-1.5 text-xs text-muted-foreground">
-        View only — your role on this map doesn't allow editing layers or styles.
+        View only — you can look around this map, but your role doesn't allow changes.
       </div>
-      <fieldset disabled className="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
+      {/* Block editing input everywhere except the map itself, so zoom, location
+          and basemap buttons keep working. The database enforces the real limits. */}
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col"
+        onPointerDownCapture={(e) => {
+          const t = e.target as HTMLElement;
+          if (!t.closest(".maplibregl-map, [data-viewer-allowed]")) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        onClickCapture={(e) => {
+          const t = e.target as HTMLElement;
+          if (!t.closest(".maplibregl-map, [data-viewer-allowed]")) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        onKeyDownCapture={(e) => {
+          const t = e.target as HTMLElement;
+          if (t.matches("input, textarea, [contenteditable]") && !t.closest("[data-viewer-allowed]")) e.preventDefault();
+        }}
+        onDragStartCapture={(e) => e.preventDefault()}
+      >
         <MapEditorInner />
-      </fieldset>
+      </div>
     </div>
   );
 }
@@ -181,6 +205,17 @@ function MapEditorInner() {
   const mapHandle = useRef<MapHandle>(null);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { data: me = null } = useQuery({
+    queryKey: ["me-presence"],
+    queryFn: async () => {
+      const { data } = await supabase.auth.getUser();
+      const u = data.user;
+      if (!u) return null;
+      const { data: prof } = await supabase.from("profiles").select("display_name, username").eq("id", u.id).maybeSingle();
+      return { id: u.id, name: prof?.display_name || prof?.username || "Collaborator" };
+    },
+  });
+  const { onSameLayer } = useLiveProject(projectId, me, selectedId);
   const [addOpen, setAddOpen] = useState(false);
   const [layersWidth, setLayersWidth] = useState(LAYERS_DEFAULT_W);
   useEffect(() => {
@@ -1245,6 +1280,11 @@ function MapEditorInner() {
 
         </main>
 
+        {styleLayer && onSameLayer.length > 0 && (
+          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-border bg-background px-3 py-1 text-xs shadow-sm">
+            {onSameLayer.map((o) => o.name).join(", ")} {onSameLayer.length > 1 ? "are" : "is"} also working on this layer — changes appear live, last save wins.
+          </div>
+        )}
         {styleLayer && (
           <LayerEditor
             layerName={styleLayer.name}

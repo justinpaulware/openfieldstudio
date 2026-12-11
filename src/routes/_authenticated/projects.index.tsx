@@ -1,4 +1,8 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { SharedProjects } from "@/components/projects/shared-projects";
@@ -37,6 +41,16 @@ export const Route = createFileRoute("/_authenticated/projects/")({
 
 function ProjectsPage() {
   const { folder } = Route.useSearch();
+  const qc = useQueryClient();
+  useEffect(() => {
+    // Accept any map invites sent to this account's email.
+    void supabase.rpc("claim_my_invites").then(({ data }) => {
+      if (Number(data ?? 0) > 0) {
+        toast.success(Number(data) === 1 ? "A map was shared with you" : `${data} maps were shared with you`);
+        void qc.invalidateQueries({ queryKey: ["shared-projects"] });
+      }
+    });
+  }, [qc]);
   return (
     <>
       <ProjectGallery mode="all" />

@@ -17,6 +17,7 @@ import { Route as UsernameMapSlugRouteImport } from './routes/$username.$mapSlug
 import { Route as AuthenticatedCommentsRouteImport } from './routes/_authenticated/comments'
 import { Route as AuthenticatedPublishedRouteImport } from './routes/_authenticated/published'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as UsernameMapSlugViewSlugRouteImport } from './routes/$username.$mapSlug.$viewSlug'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsProjectSlugRouteImport } from './routes/_authenticated/projects.$projectSlug'
@@ -70,6 +71,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const InviteTokenRoute = InviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const UsernameMapSlugViewSlugRoute = UsernameMapSlugViewSlugRouteImport.update({
   id: '/$viewSlug',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/comments': typeof AuthenticatedCommentsRoute
   '/published': typeof AuthenticatedPublishedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/$username/$mapSlug/$viewSlug': typeof UsernameMapSlugViewSlugRoute
   '/projects/$projectSlug': typeof AuthenticatedProjectsProjectSlugRouteWithChildren
   '/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/comments': typeof AuthenticatedCommentsRoute
   '/published': typeof AuthenticatedPublishedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/$username/$mapSlug/$viewSlug': typeof UsernameMapSlugViewSlugRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectSlug/comments': typeof AuthenticatedProjectsProjectSlugCommentsRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/_authenticated/comments': typeof AuthenticatedCommentsRoute
   '/_authenticated/published': typeof AuthenticatedPublishedRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/$username/$mapSlug/$viewSlug': typeof UsernameMapSlugViewSlugRoute
   '/_authenticated/projects/$projectSlug': typeof AuthenticatedProjectsProjectSlugRouteWithChildren
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/comments'
     | '/published'
     | '/settings'
+    | '/invite/$token'
     | '/$username/$mapSlug/$viewSlug'
     | '/projects/$projectSlug'
     | '/projects/'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/comments'
     | '/published'
     | '/settings'
+    | '/invite/$token'
     | '/$username/$mapSlug/$viewSlug'
     | '/projects'
     | '/projects/$projectSlug/comments'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/_authenticated/comments'
     | '/_authenticated/published'
     | '/_authenticated/settings'
+    | '/invite/$token'
     | '/$username/$mapSlug/$viewSlug'
     | '/_authenticated/projects/$projectSlug'
     | '/_authenticated/projects/'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UsernameMapSlugRoute: typeof UsernameMapSlugRouteWithChildren
+  InviteTokenRoute: typeof InviteTokenRoute
   ApiPublicOgProjectIdRoute: typeof ApiPublicOgProjectIdRoute
   ApiPublicStylesPositronNolabelsRoute: typeof ApiPublicStylesPositronNolabelsRoute
   ApiPublicStylesSatelliteRoute: typeof ApiPublicStylesSatelliteRoute
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/invite/$token': {
+      id: '/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$username/$mapSlug/$viewSlug': {
       id: '/$username/$mapSlug/$viewSlug'
@@ -538,6 +558,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UsernameMapSlugRoute: UsernameMapSlugRouteWithChildren,
+  InviteTokenRoute: InviteTokenRoute,
   ApiPublicOgProjectIdRoute: ApiPublicOgProjectIdRoute,
   ApiPublicStylesPositronNolabelsRoute: ApiPublicStylesPositronNolabelsRoute,
   ApiPublicStylesSatelliteRoute: ApiPublicStylesSatelliteRoute,

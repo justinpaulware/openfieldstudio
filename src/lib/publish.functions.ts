@@ -128,3 +128,12 @@ export const replyToComment = createServerFn({ method: "POST" })
       authorName: data.authorName ?? null,
     });
   });
+
+export const getMovedMap = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z.object({ username: z.string().min(1).max(30), slug: z.string().min(1).max(120) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { resolveMovedMap } = await import("./publish.server");
+    return resolveMovedMap(data.username, data.slug);
+  });

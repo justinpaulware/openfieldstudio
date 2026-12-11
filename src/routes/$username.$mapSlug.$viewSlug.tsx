@@ -1,7 +1,7 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 
 import { ViewerMessage, off, type ViewerSearch } from "@/components/public/public-map";
-import { getPublishedMap } from "@/lib/publish.functions";
+import { getMovedMap, getPublishedMap } from "@/lib/publish.functions";
 
 const SITE = "https://openfield.nu";
 
@@ -16,7 +16,11 @@ export const Route = createFileRoute("/$username/$mapSlug/$viewSlug")({
     const data = await getPublishedMap({
       data: { username: params.username, slug: params.mapSlug, viewSlug: params.viewSlug },
     });
-    if (!data) throw notFound();
+    if (!data) {
+      const moved = await getMovedMap({ data: { username: params.username, slug: params.mapSlug } });
+      if (moved) throw redirect({ to: "/$username/$mapSlug/$viewSlug", params: { username: moved.username, mapSlug: moved.slug, viewSlug: params.viewSlug }, statusCode: 301 });
+      throw notFound();
+    }
     return data;
   },
   head: ({ params, loaderData }) => {

@@ -502,3 +502,27 @@ export async function reactToPublicComment(input: {
   const down = (rows ?? []).length - up;
   return { ok: true as const, upvotes: up, downvotes: down, myVote: input.vote };
 }
+
+/** After an ownership transfer, find where an old public map address now lives. */
+export async function resolveMovedMap(username: string, slug: string) {
+  const supabase = publicClient();
+  const oldOwner = await resolveOwner(supabase, username);
+  if (!oldOwner) return null;
+  const { data: r } = await supabase
+    .from("project_slug_redirects")
+    .select("project_id")
+    .eq("old_owner_id", oldOwner)
+    .eq("old_slug", slug)
+    .maybeSingle();
+  if (!r) return null;
+  const { data: p } = await supabase
+    .from("projects")
+    .select("owner_id, published_slug")
+    .eq("id", r.project_id)
+    .eq("status", "published")
+    .maybeSingle();
+  if (!p?.published_slug) return null;
+  const { data: owner } = await supabase.from("profiles").select("username").eq("id", p.owner_id).maybeSingle();
+  if (!owner?.username) return null;
+  return { username: owner.username, slug: p.published_slug };
+}

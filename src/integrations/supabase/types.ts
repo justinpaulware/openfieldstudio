@@ -426,6 +426,51 @@ export type Database = {
           },
         ]
       }
+      project_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          project_id: string
+          role: Database["public"]["Enums"]["project_role"]
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          project_id: string
+          role?: Database["public"]["Enums"]["project_role"]
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          project_id?: string
+          role?: Database["public"]["Enums"]["project_role"]
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_invites_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_members: {
         Row: {
           created_at: string
@@ -455,6 +500,39 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_slug_redirects: {
+        Row: {
+          created_at: string
+          id: string
+          old_owner_id: string
+          old_slug: string
+          project_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          old_owner_id: string
+          old_slug: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          old_owner_id?: string
+          old_slug?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_slug_redirects_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -726,6 +804,30 @@ export type Database = {
         }
         Returns: undefined
       }
+      cancel_project_invite: {
+        Args: { _invite_id: string }
+        Returns: undefined
+      }
+      claim_my_invites: { Args: Record<PropertyKey, never>; Returns: number }
+      create_project_invite: {
+        Args: {
+          _email: string
+          _project_id: string
+          _role: Database["public"]["Enums"]["project_role"]
+        }
+        Returns: string
+      }
+      get_invite_info: {
+        Args: { _token: string }
+        Returns: {
+          accepted: boolean
+          email: string
+          expired: boolean
+          inviter: string
+          project_title: string
+          role: string
+        }[]
+      }
       is_username_available: {
         Args: { _self?: string; _username: string }
         Returns: boolean
@@ -760,6 +862,11 @@ export type Database = {
       remove_project_member: {
         Args: { _member_id: string }
         Returns: undefined
+      }
+      renew_project_invite: { Args: { _invite_id: string }; Returns: string }
+      transfer_project_ownership: {
+        Args: { _member_id: string; _project_id: string }
+        Returns: string
       }
       update_project_member: {
         Args: {
