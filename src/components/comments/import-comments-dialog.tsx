@@ -26,7 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { importComments } from "@/lib/comments.functions";
 import { toFeatureCollection, type FeatureCollection, type GeoJSONFeature } from "@/lib/geo";
-import { loadArcgisLayer, loadCsvLayer } from "@/lib/datasets.functions";
+import { loadArcgisLayer, loadCsvLayer } from "@/lib/datasets.client";
 import { parseLayerFields } from "@/lib/geo";
 import type { Tables } from "@/integrations/supabase/types";
 

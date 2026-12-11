@@ -21,12 +21,8 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { arcgisRasterTileUrl } from "@/lib/raster-style";
-import {
-  describeArcgisService,
-  loadArcgisLayer,
-  loadCsvLayer,
-  previewCsv,
-} from "@/lib/datasets.functions";
+import { describeArcgisService, previewCsv } from "@/lib/datasets.functions";
+import { loadArcgisLayer, loadCsvLayer } from "@/lib/datasets.client";
 
 
 type ArcgisDescription =
