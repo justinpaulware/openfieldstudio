@@ -845,30 +845,60 @@ export default function MapCanvas({
 
 
 
+    // Only warn when the basemap itself is genuinely unavailable. Single tile
+    // hiccups (aborts, timeouts while panning) and user data-layer errors are
+    // retried or handled elsewhere and must not raise the basemap banner.
+    let basemapSourceIds = new Set<string>();
+    let basemapTileFailures = 0;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    const captureBasemapSources = () => {
+      basemapSourceIds = new Set(Object.keys(map.getStyle()?.sources ?? {}));
+      basemapTileFailures = 0;
+    };
+    const basemapHasTiles = () => {
+      for (const id of basemapSourceIds) {
+        if (map.getSource(id) && map.isSourceLoaded(id)) return true;
+      }
+      return basemapSourceIds.size === 0;
+    };
+    map.on("style.load", captureBasemapSources);
     map.on("error", (event) => {
-      const message = (event as { error?: Error }).error?.message ?? "Unknown map error";
-      console.error("[map] ", message);
-      setMapError(message);
+      const e = event as { error?: Error & { status?: number }; sourceId?: string; tile?: unknown };
+      const message = e.error?.message ?? "Unknown map error";
+      if (e.error?.name === "AbortError" || /abort/i.test(message)) return;
+      console.warn("[map] ", message, e.sourceId ?? "");
+      if (!readyRef.current && !e.sourceId) {
+        setMapError("The background map could not be loaded.");
+        return;
+      }
+      if (!e.sourceId || !basemapSourceIds.has(e.sourceId)) return;
+      basemapTileFailures += 1;
+      if (basemapTileFailures >= 6 && !basemapHasTiles()) {
+        setMapError("The background map is having trouble loading.");
+      }
     });
 
-    let watchdog: ReturnType<typeof setTimeout> | undefined;
     map.on("load", () => {
       readyRef.current = true;
       setMapLoaded(true);
       setMapError(null);
+      if (basemapSourceIds.size === 0) captureBasemapSources();
       // Start the attribution collapsed behind the "i" button.
       scaleContainerEl
         .querySelector(".maplibregl-ctrl-attrib.maplibregl-compact")
         ?.classList.remove("maplibregl-compact-show");
       syncLayers(map, layersRef.current);
       watchdog = setTimeout(() => {
-        if (!map.areTilesLoaded()) {
-          setMapError("Basemap tiles did not load.");
+        if (!basemapHasTiles()) {
+          setMapError("The background map is having trouble loading.");
         }
-      }, 8000);
+      }, 15000);
     });
     map.on("idle", () => {
-      if (map.areTilesLoaded()) setMapError(null);
+      if (basemapHasTiles()) {
+        basemapTileFailures = 0;
+        setMapError(null);
+      }
       updateLabelOverflow(map);
     });
     map.on("moveend", () => {
@@ -1190,7 +1220,7 @@ export default function MapCanvas({
       {mapError ? (
         <div className="pointer-events-none absolute inset-x-0 top-2.5 z-10 flex justify-center">
           <div className="pointer-events-auto flex items-center gap-3 rounded-md border border-destructive/40 bg-card/95 px-3 py-2 text-sm text-foreground shadow-lg">
-            <span>Basemap failed to load. {mapError}</span>
+            <span>{mapError} Your map data is unaffected.</span>
             <button
               type="button"
               className="rounded border border-border px-2 py-0.5 text-xs hover:bg-muted"
