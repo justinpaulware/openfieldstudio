@@ -22,7 +22,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { arcgisRasterTileUrl } from "@/lib/raster-style";
 import { describeArcgisService, previewCsv } from "@/lib/datasets.functions";
-import { loadArcgisLayer, loadCsvLayer } from "@/lib/datasets.client";
+import { loadArcgisLayer, loadCsvLayer } from "@/lib/datasets-remote";
 
 
 type ArcgisDescription =
